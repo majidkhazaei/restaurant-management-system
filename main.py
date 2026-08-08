@@ -1,18 +1,18 @@
-from subsystems.inventory import Inventory
-from subsystems.payment import Payment
-from subsystems.kitchen import Kitchen
-from subsystems.notifier import Notifier
+from facade import RestaurantFacade
 
-inv = Inventory()
-print(inv.check_stock("pizza", 2))  # باید True چاپ کند
-inv.reduce_stock("pizza", 2)        # موجودی pizza از 5 به 3 می‌رسد
-print(inv.check_stock("pizza", 4))  # باید False چاپ کند
+facade = RestaurantFacade()
 
-pay = Payment()
-pay.process(150.0, "credit")        # چاپ موفقیت
+# تست موفق
+order = [{"item": "pizza", "quantity": 2}, {"item": "cola", "quantity": 1}]
+result = facade.place_order(order, "credit", "+989123456789")
+print(f"Result: {result}\n")
 
-kitchen = Kitchen()
-kitchen.cook(["pizza", "cola"])     # چاپ پخت دو غذا
+# تست کمبود موجودی
+order2 = [{"item": "pizza", "quantity": 10}]
+result2 = facade.place_order(order2, "credit", "+989123456789")
+print(f"Result: {result2}\n")
 
-notif = Notifier()
-notif.send("Your order is ready!", "+989123456789")
+# تست آیتم ناموجود
+order3 = [{"item": "sushi", "quantity": 1}]
+result3 = facade.place_order(order3, "credit", "+989123456789")
+print(f"Result: {result3}")
