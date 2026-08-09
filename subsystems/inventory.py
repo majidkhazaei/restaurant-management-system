@@ -27,3 +27,6 @@ class Inventory:
 
     def __repr__(self) -> str:
         return f"Inventory({self._stock})"
+
+    def get_stock(self, item: str) -> int:
+        return self._stock.get(item, 0)

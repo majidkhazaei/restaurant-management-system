@@ -4,6 +4,10 @@ from subsystems.inventory import Inventory
 from subsystems.kitchen import Kitchen
 from subsystems.notifier import Notifier
 from subsystems.payment import Payment
+from exceptions import (
+    InvalidOrderError, ItemNotOnMenuError,
+    InsufficientStockError, PaymentFailedError,RestaurantError
+)
 
 
 class RestaurantFacade:
@@ -28,28 +32,24 @@ class RestaurantFacade:
     ) -> bool:
 
         if not order_items:
-            print("Facade: Error - order_items is empty or None")
-            return False
+            raise InvalidOrderError("Order items cannot be empty or None.")
 
         for order in order_items:
             item = order.get("item")
             quantity = order.get("quantity")
             if item is None or quantity is None:
-                print("Facade: Error - invalid order item structure (missing 'item' or 'quantity')")
-                return False
+                raise InvalidOrderError("Each order item must have 'item' and 'quantity' keys.")
             if not isinstance(quantity, int) or quantity <= 0:
-                print(f"Facade: Error - invalid quantity '{quantity}' for item '{item}' (must be positive integer)")
-                return False
+                raise InvalidOrderError("Order quantity must be a positive integer.")
             if item not in self.MENU:
-                print(f"Facade: Error - item '{item}' not in menu")
-                return False
+                raise ItemNotOnMenuError(item)
 
         for order in order_items:
             item = order["item"]
             quantity = order["quantity"]
             if not self._inventory.check_stock(item, quantity):
-                print(f"Facade: Error - insufficient stock for {item}")
-                return False
+                available = self._inventory.get_stock(item)
+                raise InsufficientStockError(item, quantity, available)
 
         total = 0.0
         for order in order_items:
@@ -62,12 +62,10 @@ class RestaurantFacade:
             item = order["item"]
             quantity = order["quantity"]
             if not self._inventory.reduce_stock(item, quantity):
-                print(f"Facade: Error - unexpected failure reducing stock for {item}")
-                return False
+                raise RestaurantError(f"Unexpected failure reducing stock for '{item}'.")
 
         if not self._payment.process(total, payment_method):
-            print("Facade: Error - payment failed")
-            return False
+            raise PaymentFailedError(total, payment_method)
 
         items_for_cooking = list({order["item"] for order in order_items})
         self._kitchen.cook(items_for_cooking)
