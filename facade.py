@@ -4,6 +4,7 @@ from subsystems.inventory import Inventory
 from subsystems.kitchen import Kitchen
 from subsystems.notifier import Notifier
 from subsystems.payment import Payment
+from logger import logger
 from exceptions import (
     InvalidOrderError, ItemNotOnMenuError,
     InsufficientStockError, PaymentFailedError,RestaurantError
@@ -30,6 +31,7 @@ class RestaurantFacade:
         payment_method: str,
         customer_phone: str
     ) -> bool:
+        logger.info(f"Placing order for {customer_phone} with items: {order_items}")
 
         if not order_items:
             raise InvalidOrderError("Order items cannot be empty or None.")
@@ -56,7 +58,7 @@ class RestaurantFacade:
             item = order["item"]
             quantity = order["quantity"]
             total += self.MENU[item] * quantity
-        print(f"Facade: Total amount = ${total:.2f}")
+        logger.debug(f"Facade: Total amount = ${total:.2f}")
 
         for order in order_items:
             item = order["item"]
@@ -67,6 +69,8 @@ class RestaurantFacade:
         if not self._payment.process(total, payment_method):
             raise PaymentFailedError(total, payment_method)
 
+        logger.info("Payment processed successfully.")
+
         items_for_cooking = list({order["item"] for order in order_items})
         self._kitchen.cook(items_for_cooking)
 
@@ -76,5 +80,5 @@ class RestaurantFacade:
         message = f"Your order ({order_description}) is being prepared."
         self._notifier.send(message, customer_phone)
 
-        print(f"Facade: Order placed successfully for {customer_phone}")
+        logger.info(f"Facade: Order placed successfully for {customer_phone}")
         return True

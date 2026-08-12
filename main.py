@@ -3,23 +3,26 @@ from exceptions import (
     InvalidOrderError, ItemNotOnMenuError,
     InsufficientStockError, PaymentFailedError
 )
+from logger import setup_logger
+
+logger=setup_logger(level="debug")
 
 facade = RestaurantFacade()
 
 def test_order(order_items, payment_method, phone):
     try:
         facade.place_order(order_items, payment_method, phone)
-        print("✅ Order completed successfully!\n")
+        logger.info("✅ Order completed successfully!\n")
     except InvalidOrderError as e:
-        print(f"❌ Invalid Order: {e.message}\n")
+        logger.error(f"❌ Invalid Order: {e.message}\n")
     except ItemNotOnMenuError as e:
-        print(f"❌ Item Error: {e.message}\n")
+        logger.error(f"❌ Item Error: {e.message}\n")
     except InsufficientStockError as e:
-        print(f"❌ Stock Error: {e.message}\n")
+        logger.error(f"❌ Stock Error: {e.message}\n")
     except PaymentFailedError as e:
-        print(f"❌ Payment Error: {e.message}\n")
+        logger.error(f"❌ Payment Error: {e.message}\n")
     except Exception as e:
-        print(f"❌ Unexpected Error: {e}\n")
+        logger.error(f"❌ Unexpected Error: {e}\n")
 
 # تست موفق
 test_order(
