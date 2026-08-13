@@ -4,10 +4,11 @@ from subsystems.inventory import Inventory
 from subsystems.kitchen import Kitchen
 from subsystems.notifier import Notifier
 from subsystems.payment import Payment
+from subsystems.reservation import Reservation
 from logger import logger
 from exceptions import (
     InvalidOrderError, ItemNotOnMenuError,
-    InsufficientStockError, PaymentFailedError,RestaurantError
+    InsufficientStockError, PaymentFailedError,RestaurantError,ReservationError
 )
 
 
@@ -24,6 +25,7 @@ class RestaurantFacade:
         self._kitchen = Kitchen()
         self._notifier = Notifier()
         self._payment = Payment()
+        self._reservation = Reservation()
 
     def place_order(
         self,
@@ -81,4 +83,26 @@ class RestaurantFacade:
         self._notifier.send(message, customer_phone)
 
         logger.info(f"Facade: Order placed successfully for {customer_phone}")
+        return True
+
+    def reserve_table(
+            self,
+            table_number: int,
+            datetime: str,
+            customer_name: str,
+            customer_phone: str = ""  
+    ) -> bool:
+        logger.info(f"Reserving table {table_number} for {customer_name} at {datetime}")
+
+        if not self._reservation.is_available(table_number, datetime):
+            raise ReservationError(table_number, datetime, "Table is already reserved.")
+
+        if not self._reservation.reserve(table_number, datetime, customer_name):
+            raise ReservationError(table_number, datetime, "Unexpected error during reservation.")
+
+        if customer_phone:
+            message = f"Your table {table_number} is reserved for {datetime}."
+            self._notifier.send(message, customer_phone)
+
+        logger.info(f"Table {table_number} reserved successfully for {customer_name}")
         return True

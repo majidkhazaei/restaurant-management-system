@@ -30,3 +30,11 @@ class PaymentFailedError(RestaurantError):
         self.method = method
         self.message = f"Payment of ${amount} via {method} failed."
         super().__init__(self.message)
+
+
+class ReservationError(RestaurantError):
+    def __init__(self, table_number: int, datetime: str, reason: str = ""):
+        self.table_number = table_number
+        self.datetime = datetime
+        self.message = f"Reservation failed for table {table_number} at {datetime}. {reason}"
+        super().__init__(self.message)

@@ -1,7 +1,7 @@
 from facade import RestaurantFacade
 from exceptions import (
     InvalidOrderError, ItemNotOnMenuError,
-    InsufficientStockError, PaymentFailedError
+    InsufficientStockError, PaymentFailedError,ReservationError
 )
 from logger import setup_logger
 
@@ -23,6 +23,25 @@ def test_order(order_items, payment_method, phone):
         logger.error(f"❌ Payment Error: {e.message}\n")
     except Exception as e:
         logger.error(f"❌ Unexpected Error: {e}\n")
+
+def test_reservation(table_number, datetime, customer_name, customer_phone):
+    try:
+        facade.reserve_table(table_number,datetime,customer_name,customer_phone)
+        logger.info('table reservation order completed!\n')
+    except ReservationError as e:
+        logger.error(f"Reservation Error: {e.message}\n")
+
+
+# تست رزرو موفق
+test_reservation(5, "2025-01-20 19:00", "Ali Reza", "+989123456789")
+
+# تست رزرو تکراری
+test_reservation(5, "2025-01-20 19:00", "Sara", "+989123456788")
+
+# تست رزرو میز دیگر در زمان دیگر
+test_reservation(3, "2025-01-21 20:00", "Mohammad", "+989123456787")
+
+
 
 # تست موفق
 test_order(
