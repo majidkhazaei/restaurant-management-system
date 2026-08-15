@@ -21,13 +21,21 @@ class RestaurantFacade:
         "salad": 4.0
     }
 
-    def __init__(self):
-        self._inventory = Inventory()
-        self._kitchen = Kitchen()
-        self._notifier = Notifier()
-        self._payment = Payment()
-        self._reservation = Reservation()
-        self._event_manager = EventManager()
+    def __init__(
+        self,
+        inventory: Inventory = None,
+        kitchen: Kitchen = None,
+        notifier: Notifier = None,
+        payment: Payment = None,
+        reservation: Reservation = None,
+        event_manager: EventManager = None
+    ):
+        self._inventory = inventory or Inventory()
+        self._kitchen = kitchen or Kitchen()
+        self._notifier = notifier or Notifier()
+        self._payment = payment or Payment()
+        self._reservation = reservation or Reservation()
+        self._event_manager = event_manager or EventManager()
 
         self._event_manager.subscribe("order_placed", self._send_order_notification)
         self._event_manager.subscribe("order_placed", self._log_order_event)
@@ -127,3 +135,4 @@ class RestaurantFacade:
         })
 
         return True
+    
