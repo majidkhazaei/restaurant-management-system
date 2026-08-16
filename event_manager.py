@@ -9,8 +9,13 @@ class EventManager:
     def subscribe(self, event_type: str, listener: Callable) -> None:
         if event_type not in self._listeners:
             self._listeners[event_type] = []
+
         self._listeners[event_type].append(listener)
-        logger.debug(f"Listener {listener.__name__} subscribed to {event_type}")
+
+        listener_name = getattr(listener, "__name__", repr(listener))
+        logger.debug(
+            f"Listener {listener_name} subscribed to {event_type}"
+        )
 
     def unsubscribe(self, event_type: str, listener: Callable) -> None:
         if event_type in self._listeners:
@@ -22,4 +27,7 @@ class EventManager:
                 try:
                     listener(data)
                 except Exception as e:
-                    logger.error(f"Error in listener {listener.__name__}: {e}")
+                    listener_name = getattr(listener, "__name__", repr(listener))
+                    logger.error(
+                        f"Error in listener {listener_name}: {e}"
+                    )
