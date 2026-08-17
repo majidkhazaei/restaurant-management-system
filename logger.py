@@ -3,6 +3,15 @@ import sys
 
 
 def setup_logger(name: str = "restaurant", level: str = "INFO") -> logging.Logger:
+    """Configure and return a logger with console handler and formatted output.
+
+    Args:
+        name: The logger name (default: "restaurant").
+        level: The logging level (e.g., "DEBUG", "INFO", "WARNING"). Default is "INFO".
+
+    Returns:
+        A configured logging.Logger instance.
+    """
     logger = logging.getLogger(name)
     logger.setLevel(getattr(logging, level.upper(), logging.INFO))
 
@@ -20,4 +29,5 @@ def setup_logger(name: str = "restaurant", level: str = "INFO") -> logging.Logge
     return logger
 
 
+# Global logger instance for the whole application
 logger = setup_logger()
