@@ -15,15 +15,7 @@ from exceptions import (
 
 
 class RestaurantFacade:
-    """Facade for the restaurant system providing a simplified interface.
-
-    Coordinates all subsystems (inventory, payment, kitchen, notification, reservation)
-    to handle order placement and table reservation. Uses an EventManager to publish
-    events (order_placed, table_reserved) for notifications and logging.
-
-    Attributes:
-        MENU: Dictionary mapping item names to their prices.
-    """
+    """Facade for the restaurant system providing a simplified interface."""
 
     MENU = {
         "pizza": 8.0,
@@ -32,25 +24,29 @@ class RestaurantFacade:
         "salad": 4.0
     }
 
-    def __init__(
-        self,
-        inventory: Optional[Inventory] = None,
-        kitchen: Optional[Kitchen] = None,
-        notifier: Optional[Notifier] = None,
-        payment: Optional[Payment] = None,
-        reservation: Optional[Reservation] = None,
-        event_manager: Optional[EventManager] = None
-    ):
-        """Initialize the facade with optional dependency injection.
+    _instance = None
 
-        Args:
-            inventory: Custom Inventory instance (default: new Inventory).
-            kitchen: Custom Kitchen instance (default: new Kitchen).
-            notifier: Custom Notifier instance (default: new Notifier).
-            payment: Custom Payment instance (default: new Payment).
-            reservation: Custom Reservation instance (default: new Reservation).
-            event_manager: Custom EventManager instance (default: new EventManager).
-        """
+    def __new__(cls, *args, **kwargs):
+        """Ensure only one instance of the facade exists."""
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+    def __init__(
+            self,
+            inventory: Optional[Inventory] = None,
+            kitchen: Optional[Kitchen] = None,
+            notifier: Optional[Notifier] = None,
+            payment: Optional[Payment] = None,
+            reservation: Optional[Reservation] = None,
+            event_manager: Optional[EventManager] = None
+    ):
+        """Initialize the facade (only once)."""
+        if hasattr(self, '_initialized'):
+            # If already initialized, ignore subsequent calls.
+            # Optionally, you could raise an exception if dependencies differ.
+            return
+
         self._inventory = inventory or Inventory()
         self._kitchen = kitchen or Kitchen()
         self._notifier = notifier or Notifier()
@@ -58,11 +54,12 @@ class RestaurantFacade:
         self._reservation = reservation or Reservation()
         self._event_manager = event_manager or EventManager()
 
-        # Register observers for order and reservation events
         self._event_manager.subscribe("order_placed", self._send_order_notification)
         self._event_manager.subscribe("order_placed", self._log_order_event)
         self._event_manager.subscribe("table_reserved", self._send_reservation_notification)
         self._event_manager.subscribe("table_reserved", self._log_reservation_event)
+
+        self._initialized = True
 
     def _send_order_notification(self, data: Dict[str, Any]) -> None:
         """Observer callback for sending order confirmation SMS."""

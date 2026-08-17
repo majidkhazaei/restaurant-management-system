@@ -9,6 +9,8 @@ from exceptions import (
 
 class TestFacade(unittest.TestCase):
     def setUp(self):
+        RestaurantFacade._instance = None
+
         self.mock_inventory = Mock()
         self.mock_payment = Mock()
         self.mock_kitchen = Mock()
@@ -24,6 +26,9 @@ class TestFacade(unittest.TestCase):
             reservation=self.mock_reservation,
             event_manager=self.mock_event_manager
         )
+
+    def tearDown(self):
+        RestaurantFacade._instance = None
 
     def test_place_order_success(self):
         self.mock_inventory.check_stock.return_value = True
@@ -73,7 +78,12 @@ class TestFacade(unittest.TestCase):
         self.mock_reservation.is_available.return_value = True
         self.mock_reservation.reserve.return_value = True
 
-        result = self.facade.reserve_table(5, "2025-01-20 19:00", "Ali", "+123")
+        result = self.facade.reserve_table(
+            5,
+            "2025-01-20 19:00",
+            "Ali",
+            "+123"
+        )
         self.assertTrue(result)
         self.mock_event_manager.notify.assert_called_once()
 
@@ -81,4 +91,15 @@ class TestFacade(unittest.TestCase):
         self.mock_reservation.is_available.return_value = False
 
         with self.assertRaises(ReservationError):
-            self.facade.reserve_table(5, "2025-01-20 19:00", "Ali", "+123")
+            self.facade.reserve_table(
+                5,
+                "2025-01-20 19:00",
+                "Ali",
+                "+123"
+            )
+
+    def test_singleton(self):
+        """Ensure that RestaurantFacade is a singleton."""
+        facade1 = RestaurantFacade()
+        facade2 = RestaurantFacade()
+        self.assertIs(facade1, facade2)
